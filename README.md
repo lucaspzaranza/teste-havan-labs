@@ -1,36 +1,47 @@
 # Teste Técnico – Havan Labs
 
+Cadastro de clientes com preenchimento automático de endereço a partir do CEP.
+Web API em .NET + SPA em React, com banco SQLite.
+
 ## Pré-requisitos
-- .NET SDK 10 (https://dotnet.microsoft.com/download)
-- Node.js (versão LTS)
+- .NET SDK 10 (LTS): https://dotnet.microsoft.com/download
+- Node.js 22 ou superior
+
+Não é preciso instalar banco de dados: o arquivo SQLite já está no
+repositório, com a tabela criada (`api/Data/app.db`).
 
 ## Como rodar
 
-### 1. API
+Abra dois terminais na raiz do projeto.
+
+**Terminal 1 – API** (http://localhost:5237)
 ```
 cd api
 dotnet run
 ```
-Confira no terminal a linha `Now listening on: http://localhost:5237`.
 
-### 2. Front-end (em outro terminal)
+**Terminal 2 – Front-end** (http://localhost:5173)
 ```
 cd frontend
 npm install
 npm run dev
 ```
-Aplicação em http://localhost:5173
 
-## Solução de problemas
+Depois, abra http://localhost:5173 no navegador.
 
-### Windows: "Uma política de Controle de Aplicativo bloqueou este arquivo"
-Em máquinas com o **Controle Inteligente de Aplicativos** (Smart App Control)
-ativado, o Windows pode bloquear a execução da API, porque o código compilado
-localmente não tem assinatura digital. O erro aparece ao rodar `dotnet run`.
+## Serviço de CEP
+TODO
 
-Alternativas:
-- **Rodar a API dentro do WSL2** (Linux), onde o bloqueio não se aplica.
-- **Desativar o Controle Inteligente de Aplicativos**, em Configurações >
-  Privacidade e segurança > Segurança do Windows > Controle de aplicativo e
-  navegador. Isso reduz uma camada de proteção do sistema; avalie se faz
-  sentido na sua máquina.
+## Decisões de projeto
+TODO
+
+<details>
+<summary>Problemas ao rodar no Windows?</summary>
+
+Se o `dotnet run` falhar com "Uma política de Controle de Aplicativo bloqueou
+este arquivo", o **Controle Inteligente de Aplicativos** do Windows está
+bloqueando código compilado sem assinatura. Alternativas: rodar a API no WSL2
+ou desativar esse recurso em Configurações > Privacidade e segurança >
+Segurança do Windows > Controle de aplicativo e navegador (isso reduz uma
+camada de proteção do sistema).
+</details>

@@ -1,22 +1,21 @@
+using Api.Data;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-// builder.Services.AddOpenApi();
+
+var connectionString = new SqliteConnectionStringBuilder(
+    builder.Configuration.GetConnectionString("Default"));
+
+connectionString.DataSource = Path.Combine(
+    builder.Environment.ContentRootPath, connectionString.DataSource);
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(connectionString.ToString()));
 
 var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    // app.MapOpenApi();
-}
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
 
 app.MapControllers();
 
