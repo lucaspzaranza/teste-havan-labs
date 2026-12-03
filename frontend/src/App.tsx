@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { createCustomer } from './services/customerService'
 import './App.css'
 
 type Address = {
@@ -28,6 +29,7 @@ function App() {
   const [number, setNumber] = useState('')
   const [complement, setComplement] = useState('')
   const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
 
   async function searchZipCode() {
@@ -100,13 +102,41 @@ function App() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setFeedback({
-      message:
-        'Formulário preenchido. O envio do cadastro será conectado na próxima etapa.',
-      kind: 'success',
-    })
+
+    const formData = new FormData(event.currentTarget)
+    const value = (fieldName: string) => String(formData.get(fieldName) ?? '').trim()
+
+    setSubmitting(true)
+    setFeedback(null)
+
+    try {
+      await createCustomer({
+        name: value('name'),
+        phone: value('phone'),
+        zipCode: value('zipcode'),
+        street: value('street'),
+        neighborhood: value('neighborhood'),
+        city: value('city'),
+        state: value('state'),
+        number: value('number'),
+        complement: value('complement') || null,
+      })
+
+      setFeedback({
+        message: 'Cliente cadastrado com sucesso.',
+        kind: 'success',
+      })
+    } catch (error) {
+      const message = error instanceof Error
+        ? error.message
+        : 'Erro ao cadastrar o cliente.'
+
+      setFeedback({ message, kind: 'error' })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -310,8 +340,13 @@ function App() {
             <span>
               <span className="required-mark">*</span> Campos obrigatórios
             </span>
-            <button className="submit-button" type="submit">
-              Cadastrar cliente <span aria-hidden="true">→</span>
+            <button
+              className="submit-button"
+              type="submit"
+              disabled={submitting}
+            >
+              {submitting ? 'Cadastrando...' : 'Cadastrar cliente'}
+              {!submitting && <span aria-hidden="true">→</span>}
             </button>
           </div>
         </form>
