@@ -18,12 +18,12 @@ connectionString.DataSource = Path.Combine(
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString.ToString()));
 
-// Estou usando o serviço BrasilAPI para buscar os dados de endereço a partir do CEP.
+// Estou usando o serviço ViaCEP para buscar os dados de endereço a partir do CEP.
 builder.Services.AddHttpClient<IZipCodeService, ZipCodeService>(client =>
 {
-    client.BaseAddress = new Uri("https://brasilapi.com.br/api/");
-    // Se o serviço não responder em 5 segundos, vamos considerar que houve um problema e retornar um erro.
-    client.Timeout = TimeSpan.FromSeconds(5);
+    client.BaseAddress = new Uri("https://viacep.com.br/ws/");
+    // Se o serviço não responder em 15 segundos, vamos considerar que houve um problema e retornar um erro.
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 
 builder.Services.AddScoped<ICustomerService, CustomerService>();

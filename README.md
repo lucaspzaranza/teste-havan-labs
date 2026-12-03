@@ -46,13 +46,18 @@ Erros são devolvidos no formato padrão `ProblemDetails`, com a mensagem para o
 usuário no campo `detail` (ou, nos erros de validação, agrupadas por campo).
 
 ## Serviço de CEP
-Foi escolhido o **BrasilAPI** (`https://brasilapi.com.br`), por devolver status HTTP semânticos (404 para CEP não
-encontrado) e ter campos já em inglês, alinhados ao modelo do projeto.
+Foi escolhido o **ViaCEP** (`https://viacep.com.br`), serviço gratuito e muito
+utilizado para consulta de endereços por CEP. A princípio eu tinha tentado com a **BrasilAPI**,
+mas ela não mostrou ser estável o suficiente pra utilização.
 
 A API é quem consulta o serviço; o front-end não chama o serviço externo
 diretamente. A chamada usa `IHttpClientFactory` (typed client) com timeout de
-5 segundos. CEP inválido, CEP não encontrado e falha do serviço externo
-têm respostas distintas (400, 404 e 503).
+5 segundos. CEP inválido, CEP não encontrado e falha do serviço externo têm
+respostas distintas (400, 404 e 503). O ViaCEP sinaliza CEP inexistente com
+resposta 200 e um campo `erro`, tratado no serviço. Os campos do provedor, em
+português, são mapeados para os nomes internos em um único ponto (o DTO da
+resposta). Como o serviço está atrás de `IZipCodeService`, trocar de provedor
+exige alterar apenas essa implementação.
 
 ## Decisões de projeto
 
