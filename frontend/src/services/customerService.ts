@@ -10,6 +10,20 @@ export type CreateCustomerRequest = {
   complement: string | null
 }
 
+export type Customer = {
+  id: number
+  name: string
+  phone: string
+  zipCode: string
+  street: string
+  neighborhood: string
+  city: string
+  state: string
+  number: string
+  complement: string | null
+  createdAt: string
+}
+
 type ValidationProblem = {
   title?: string
   detail?: string
@@ -54,4 +68,14 @@ export async function createCustomer(customer: CreateCustomerRequest) {
   if (!response.ok) {
     throw new Error(await getErrorMessage(response))
   }
+}
+
+export async function getCustomers(): Promise<Customer[]> {
+  const response = await fetch('/api/customers')
+
+  if (!response.ok) {
+    throw new Error('Não foi possível carregar os clientes. Tente novamente.')
+  }
+
+  return await response.json() as Customer[]
 }

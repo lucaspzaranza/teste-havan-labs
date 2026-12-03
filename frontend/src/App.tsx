@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import { createCustomer } from './services/customerService'
+import { createCustomer, getCustomers, type Customer } from './services/customerService'
 import './App.css'
 
 type Address = {
@@ -19,6 +19,10 @@ type Feedback = {
 }
 
 function App() {
+  const [activePage, setActivePage] = useState<'new' | 'customers'>('new')
+  const [customers, setCustomers] = useState<Customer[]>([])
+  const [customersLoading, setCustomersLoading] = useState(false)
+  const [customersError, setCustomersError] = useState('')
   const [zipCode, setZipCode] = useState('')
   const [address, setAddress] = useState({
     street: '',
@@ -31,6 +35,26 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
+
+  async function showCustomers() {
+    setActivePage('customers')
+    setCustomersLoading(true)
+    setCustomersError('')
+
+    try {
+      setCustomers(await getCustomers())
+    } catch (error) {
+      setCustomersError(error instanceof Error
+        ? error.message
+        : 'Erro ao carregar os clientes.')
+    } finally {
+      setCustomersLoading(false)
+    }
+  }
+
+  function showNewCustomer() {
+    setActivePage('new')
+  }
 
   async function searchZipCode() {
     const digits = zipCode.replace(/\D/g, '')
@@ -145,10 +169,29 @@ function App() {
         <a className="brand" href="#inicio" aria-label="Havan - início">
           <img src="/logo.png" alt="Havan" />
         </a>
+        <nav className="main-nav" aria-label="Navegação principal">
+          <button
+            className={`nav-link ${activePage === 'new' ? 'active' : ''}`}
+            type="button"
+            onClick={showNewCustomer}
+            aria-current={activePage === 'new' ? 'page' : undefined}
+          >
+            Novo cadastro
+          </button>
+          <button
+            className={`nav-link ${activePage === 'customers' ? 'active' : ''}`}
+            type="button"
+            onClick={() => void showCustomers()}
+            aria-current={activePage === 'customers' ? 'page' : undefined}
+          >
+            Clientes
+          </button>
+        </nav>
         <span className="topbar-label">ÁREA DE CLIENTES</span>
       </header>
 
       <section className="content" id="inicio">
+        {activePage === 'new' ? <>
         <div className="intro">
           <div className="eyebrow">
             <span className="eyebrow-mark" />
@@ -350,6 +393,55 @@ function App() {
             </button>
           </div>
         </form>
+        </> : <>
+          <div className="intro">
+            <div className="eyebrow">
+              <span className="eyebrow-mark" />
+              CLIENTES CADASTRADOS
+            </div>
+            <h1>Lista de <span>clientes.</span></h1>
+            <p>Confira os dados dos clientes cadastrados.</p>
+          </div>
+
+          <section className="customers-card" aria-live="polite" aria-busy={customersLoading}>
+            <div className="customers-heading">
+              <div>
+                <h2>Todos os clientes</h2>
+                {!customersLoading && !customersError && (
+                  <p>{customers.length} {customers.length === 1 ? 'cliente' : 'clientes'}</p>
+                )}
+              </div>
+              <button className="refresh-button" type="button" onClick={() => void showCustomers()} disabled={customersLoading}>
+                {customersLoading ? 'Carregando...' : 'Atualizar'}
+              </button>
+            </div>
+
+            {customersLoading ? (
+              <p className="list-message">Carregando clientes...</p>
+            ) : customersError ? (
+              <p className="list-message error" role="alert">{customersError}</p>
+            ) : customers.length === 0 ? (
+              <p className="list-message">Ainda não há clientes cadastrados.</p>
+            ) : (
+              <div className="customer-list">
+                {customers.map((customer) => (
+                  <article className="customer-item" key={customer.id}>
+                    <div className="customer-item-heading">
+                      <h3>{customer.name}</h3>
+                      <span>#{customer.id}</span>
+                    </div>
+                    <dl className="customer-details">
+                      <div><dt>Telefone</dt><dd>{customer.phone}</dd></div>
+                      <div><dt>CEP</dt><dd>{customer.zipCode}</dd></div>
+                      <div><dt>Cadastro</dt><dd>{new Intl.DateTimeFormat('pt-BR').format(new Date(customer.createdAt))}</dd></div>
+                      <div className="address-detail"><dt>Endereço</dt><dd>{customer.street}, {customer.number}{customer.complement ? ` · ${customer.complement}` : ''} — {customer.neighborhood}, {customer.city}/{customer.state}</dd></div>
+                    </dl>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </>}
 
         <footer className="page-footer">
           <span>HAVAN LABS</span>

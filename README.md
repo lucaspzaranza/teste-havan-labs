@@ -3,6 +3,17 @@
 Cadastro de clientes com preenchimento automático de endereço a partir do CEP.
 Web API em .NET + SPA em React, com banco SQLite.
 
+## Ferramentas utilizadas
+- **Editor de código:** Visual Studio Code (VS Code)
+- **Navegadores testados:** Microsoft Edge e Google Chrome
+- **Pesquisa e auxílio:** Google, Claude¹ e Codex¹
+
+¹ Usei Claude e Codex como apoio para pesquisar e consultar informações, além de
+agilizar a criação do boilerplate dos projetos e da estilização inicial do
+front-end. As ferramentas auxiliaram o desenvolvimento, mas as decisões do
+projeto foram tomadas por mim. As respostas abertas do teste escrito também
+foram redigidas manualmente.
+
 ## Pré-requisitos
 - .NET SDK 10 (LTS): https://dotnet.microsoft.com/download
 - Node.js 22 ou superior
@@ -90,7 +101,18 @@ exige alterar apenas essa implementação.
   o formato do provedor e são mapeados para os nomes internos em um único ponto.
 
 ### Front-end
-TODO
+- **React com TypeScript e Vite:** `frontend/src/main.tsx` inicializa a aplicação e
+  `frontend/src/App.tsx` reúne as telas de cadastro e de listagem de clientes,
+  além do fluxo de busca de endereço pelo CEP.
+- **Serviços da API:** `frontend/src/services/customerService.ts` centraliza as
+  chamadas relacionadas a clientes, incluindo o cadastro (`POST /api/customers`)
+  e a listagem (`GET /api/customers`). A consulta de CEP é feita a partir da
+  aplicação e encaminhada à API.
+- **Estilos:** `frontend/src/App.css` define os estilos das telas e dos
+  componentes; `frontend/src/index.css` contém as regras globais.
+- **Proxy de desenvolvimento:** `frontend/vite.config.ts` encaminha as chamadas
+  com o prefixo `/api` para `http://localhost:5237`, onde a API .NET roda. Por
+  isso, mantenha a API em execução enquanto usa o front-end localmente.
 
 <details>
 <summary>Problemas ao rodar no Windows?</summary>

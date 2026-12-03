@@ -42,6 +42,30 @@
   color: #fff;
 }
 
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 26px;
+}
+
+.nav-link {
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #ffffffc7;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  border-color: #ffffff55;
+  color: #fff;
+}
+
 .content {
   width: min(100% - 40px, 680px);
   margin: 0 auto;
@@ -90,6 +114,106 @@
   border-radius: 9px;
   background: #fff;
   box-shadow: 0 10px 30px #17315d0b;
+}
+
+.customers-card {
+  padding: 28px 30px;
+  border: 1px solid var(--havan-line);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 10px 30px #17315d0b;
+}
+
+.customers-heading,
+.customer-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.customers-heading {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--havan-line);
+}
+
+.customers-heading h2,
+.customer-item h3 {
+  margin: 0;
+  color: var(--havan-ink);
+  font-size: 16px;
+}
+
+.customers-heading p {
+  margin-top: 5px;
+  color: var(--havan-muted);
+  font-size: 11px;
+}
+
+.refresh-button {
+  padding: 9px 12px;
+  border: 1px solid var(--havan-line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--havan-blue);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.list-message {
+  margin: 0;
+  padding: 28px 0;
+  color: var(--havan-muted);
+  font-size: 13px;
+}
+
+.list-message.error {
+  color: #a52828;
+}
+
+.customer-item {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--havan-line);
+}
+
+.customer-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.customer-item-heading span {
+  color: var(--havan-muted);
+  font-size: 10px;
+}
+
+.customer-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  margin: 15px 0 0;
+}
+
+.customer-details dt {
+  margin-bottom: 4px;
+  color: var(--havan-muted);
+  font-size: 10px;
+}
+
+.customer-details dd {
+  margin: 0;
+  color: var(--havan-ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.address-detail {
+  grid-column: 1 / -1;
 }
 
 .section-heading {
@@ -322,6 +446,19 @@
     padding: 0 22px;
   }
 
+  .topbar-label {
+    display: none;
+  }
+
+  .main-nav {
+    margin-right: 0;
+  }
+
+  .nav-link {
+    padding: 8px;
+    font-size: 11px;
+  }
+
   .content {
     width: min(100% - 32px, 680px);
     padding-top: 43px;
@@ -329,6 +466,10 @@
 
   .form-card {
     padding: 25px 20px 20px;
+  }
+
+  .customers-card {
+    padding: 22px 18px;
   }
 
   .personal-grid {
@@ -351,6 +492,10 @@
 
 @media (max-width: 390px) {
   .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-details {
     grid-template-columns: 1fr;
   }
 
