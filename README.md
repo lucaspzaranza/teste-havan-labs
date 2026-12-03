@@ -33,6 +33,22 @@ Depois, abra http://localhost:5173 no navegador.
 TODO
 
 ## Decisões de projeto
+
+### Convenção de nomes
+- **Código, banco de dados e rotas da API em inglês**: classes, propriedades,
+  variáveis, tabelas, colunas e endpoints (ex.: `Customer`, `ZipCode`,
+  `GET /api/zipcodes/{zipCode}`). O CEP é representado por `ZipCode` em todas
+  as camadas.
+- **Textos exibidos ao usuário em português**: labels, placeholders e mensagens
+  de erro da interface usam o termo "CEP".
+- **Contratos externos preservados**: a URL e os campos do serviço de CEP
+  seguem o formato do provedor, e são mapeados para os nomes internos em um
+  único ponto (o DTO de resposta).
+
+Motivo: manter um idioma único no código evita mistura de línguas (por
+exemplo, `GetClientePorCep`) e segue o padrão da própria plataforma .NET, cujas
+APIs e bibliotecas são em inglês.
+
 TODO
 
 <details>
