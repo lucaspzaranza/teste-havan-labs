@@ -1,13 +1,329 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import './App.css'
 
+type Address = {
+  street?: string
+  logradouro?: string
+  neighborhood?: string
+  bairro?: string
+  city?: string
+  localidade?: string
+  state?: string
+  uf?: string
+}
+
+type Feedback = {
+  message: string
+  kind: 'error' | 'success'
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [zipCode, setZipCode] = useState('')
+  const [address, setAddress] = useState({
+    street: '',
+    neighborhood: '',
+    city: '',
+    state: '',
+  })
+  const [number, setNumber] = useState('')
+  const [complement, setComplement] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [feedback, setFeedback] = useState<Feedback | null>(null)
+
+  async function searchZipCode() {
+    const digits = zipCode.replace(/\D/g, '')
+
+    if (digits.length !== 8) {
+      setFeedback({
+        message: 'Informe um CEP válido com 8 dígitos.',
+        kind: 'error',
+      })
+      return
+    }
+
+    setLoading(true)
+    setFeedback(null)
+
+    try {
+      const response = await fetch(`/api/zipcodes/${digits}`)
+
+      if (!response.ok) {
+        const message = response.status === 404
+          ? 'CEP não encontrado.'
+          : 'Não foi possível consultar o CEP agora.'
+
+        throw new Error(message)
+      }
+
+      const result = await response.json() as Address & {
+        erro?: boolean
+        message?: string
+      }
+
+      if (result.erro) {
+        throw new Error(result.message || 'CEP não encontrado.')
+      }
+
+      const nextAddress = {
+        street: result.logradouro ?? result.street ?? '',
+        neighborhood: result.bairro ?? result.neighborhood ?? '',
+        city: result.localidade ?? result.city ?? '',
+        state: result.uf ?? result.state ?? '',
+      }
+
+      if (!Object.values(nextAddress).some(Boolean)) {
+        throw new Error(
+          'A resposta da consulta não trouxe os dados do endereço.',
+        )
+      }
+
+      setAddress(nextAddress)
+      setFeedback({
+        message: 'Endereço preenchido com sucesso.',
+        kind: 'success',
+      })
+    } catch (error) {
+      const message = error instanceof Error
+        ? error.message
+        : 'Erro ao consultar o CEP.'
+
+      setFeedback({ message, kind: 'error' })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function handleZipCodeKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      void searchZipCode()
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setFeedback({
+      message:
+        'Formulário preenchido. O envio do cadastro será conectado na próxima etapa.',
+      kind: 'success',
+    })
+  }
 
   return (
-    <>Aloha!</>
+    <main className="page-shell">
+      <header className="topbar">
+        <a className="brand" href="#inicio" aria-label="Havan - início">
+          <img src="/logo.png" alt="Havan" />
+        </a>
+        <span className="topbar-label">ÁREA DE CLIENTES</span>
+      </header>
+
+      <section className="content" id="inicio">
+        <div className="intro">
+          <div className="eyebrow">
+            <span className="eyebrow-mark" />
+            NOVO CADASTRO
+          </div>
+          <h1>
+            Vamos começar
+            <br />
+            pelo <span>seu cliente.</span>
+          </h1>
+          <p>Preencha os dados abaixo para criar um novo cadastro.</p>
+        </div>
+
+        <form className="form-card" onSubmit={handleSubmit}>
+          <div className="section-heading">
+            <span className="section-number">01</span>
+            <div>
+              <h2>Dados pessoais</h2>
+              <p>Informações de contato do cliente</p>
+            </div>
+          </div>
+
+          <div className="field-grid personal-grid">
+            <label className="field field-full">
+              <span>Nome completo</span>
+              <input
+                name="name"
+                autoComplete="name"
+                placeholder="Ex.: Maria da Silva"
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>Telefone</span>
+              <input
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                placeholder="(00) 00000-0000"
+                required
+              />
+            </label>
+          </div>
+
+          <div className="section-heading address-heading">
+            <span className="section-number">02</span>
+            <div>
+              <h2>Endereço</h2>
+              <p>Busque pelo CEP para preencher automaticamente</p>
+            </div>
+          </div>
+
+          <div className="field-grid">
+            <div className="field field-full">
+              <label htmlFor="zipcode">CEP</label>
+              <div className="zip-row">
+                <input
+                  id="zipcode"
+                  name="zipcode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  placeholder="00000-000"
+                  maxLength={9}
+                  value={zipCode}
+                  onChange={(event) => {
+                    const value = event.target.value
+                      .replace(/[^\d-]/g, '')
+                      .slice(0, 9)
+
+                    setZipCode(value)
+                  }}
+                  onKeyDown={handleZipCodeKeyDown}
+                  required
+                />
+                <button
+                  className="search-button"
+                  type="button"
+                  onClick={() => void searchZipCode()}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <span className="spinner" />
+                      Buscando
+                    </>
+                  ) : (
+                    <>
+                      Buscar <span aria-hidden="true">↗</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <label className="field field-full">
+              <span>Logradouro</span>
+              <input
+                name="street"
+                autoComplete="address-line1"
+                placeholder="Rua, avenida, travessa..."
+                value={address.street}
+                onChange={(event) => {
+                  setAddress({ ...address, street: event.target.value })
+                }}
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>Número</span>
+              <input
+                name="number"
+                placeholder="Nº"
+                value={number}
+                onChange={(event) => setNumber(event.target.value)}
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>
+                Complemento <em>OPCIONAL</em>
+              </span>
+              <input
+                name="complement"
+                autoComplete="address-line2"
+                placeholder="Apto, bloco, sala..."
+                value={complement}
+                onChange={(event) => setComplement(event.target.value)}
+              />
+            </label>
+
+            <label className="field">
+              <span>Bairro</span>
+              <input
+                name="neighborhood"
+                autoComplete="address-level3"
+                placeholder="Bairro"
+                value={address.neighborhood}
+                onChange={(event) => {
+                  setAddress({ ...address, neighborhood: event.target.value })
+                }}
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>Cidade</span>
+              <input
+                name="city"
+                autoComplete="address-level2"
+                placeholder="Cidade"
+                value={address.city}
+                onChange={(event) => {
+                  setAddress({ ...address, city: event.target.value })
+                }}
+                required
+              />
+            </label>
+
+            <label className="field field-full">
+              <span>UF</span>
+              <input
+                className="state-input"
+                name="state"
+                autoComplete="address-level1"
+                placeholder="UF"
+                maxLength={2}
+                value={address.state}
+                onChange={(event) => {
+                  setAddress({
+                    ...address,
+                    state: event.target.value.toUpperCase(),
+                  })
+                }}
+                required
+              />
+            </label>
+          </div>
+
+          {feedback && (
+            <p className={`feedback ${feedback.kind}`} role="status">
+              {feedback.kind === 'success' ? '✓' : '!'} {feedback.message}
+            </p>
+          )}
+
+          <div className="form-footer">
+            <span>
+              <span className="required-mark">*</span> Campos obrigatórios
+            </span>
+            <button className="submit-button" type="submit">
+              Cadastrar cliente <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+
+        <footer className="page-footer">
+          <span>HAVAN LABS</span>
+          <span>
+            CADASTRO DE CLIENTES <i>·</i> 2026
+          </span>
+        </footer>
+      </section>
+    </main>
   )
 }
 
