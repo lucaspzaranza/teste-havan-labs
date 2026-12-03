@@ -40,7 +40,7 @@ public class ZipCodesController : ControllerBase
 
             _ => Problem(
                 statusCode: StatusCodes.Status503ServiceUnavailable,
-                title: "Zip code service unavailable",
+                title: "Serviço indisponível",
                 detail: "Não foi possível consultar o CEP agora. Tente novamente em instantes.")
         };
     }

@@ -1,4 +1,6 @@
 using Api.Data;
+using Api.Interfaces;
+using Api.Services;
 using Api.Services.ZipCodes;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -20,10 +22,24 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddHttpClient<IZipCodeService, ZipCodeService>(client =>
 {
     client.BaseAddress = new Uri("https://brasilapi.com.br/api/");
+    // Se o serviço não responder em 5 segundos, vamos considerar que houve um problema e retornar um erro.
     client.Timeout = TimeSpan.FromSeconds(5);
 });
 
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+
+// Gera a documentação da API (Swagger)
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+
+    app.MapGet("/", () => Results.Redirect("/swagger"));
+}
 
 app.MapControllers();
 

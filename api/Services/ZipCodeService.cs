@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Api.Dtos;
+using Api.DTOs;
 
 namespace Api.Services.ZipCodes;
 
@@ -41,7 +41,7 @@ public class ZipCodeService : IZipCodeService
             }
 
             var body = await response.Content
-                .ReadFromJsonAsync<BrasilApiResponse>(cancellationToken);
+                .ReadFromJsonAsync<BrasilApiResponseDTO>(cancellationToken);
 
             if (body is null)
                 return ZipCodeLookupResult.Failure(ZipCodeLookupStatus.ServiceUnavailable);

@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 
-namespace Api.Dtos;
+namespace Api.DTOs;
 
-internal record BrasilApiResponse
+internal record BrasilApiResponseDTO
 (
     [property: JsonPropertyName("cep")] string ZipCode,
     [property: JsonPropertyName("street")] string? Street,
